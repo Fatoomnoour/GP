@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام مراقبة الكهرباء الذكي - مقترح المشروع</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts for Arabic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- 
+    <!-- Chosen Palette: Tech Energy (Deep Navy, Emerald Green, Electric Cyan, Slate Light) -->
+    <!-- Application Structure Plan: Dashboard / Consulting Pitch approach. Organizes the report's technical and business requirements into digestible, interactive vertical sections (Overview -> Architecture -> Data -> Roadmap -> Business Value). This flow mimics a consulting engagement, allowing stakeholders to drill down from high-level business goals to technical ETL specifics. -->
+    <!-- Visualization & Content Choices: 
+         - Architecture: Interactive HTML/CSS Grid with hover states to explain tech stack (NO SVG).
+         - Data/ETL: Code snippets and interactive schema tables to show Data Engineering depth.
+         - Business Value: Chart.js Line & Bar charts representing consumption trends and cost savings (Goal: Change & Inform).
+         - Roadmap: Vertical CSS timeline (Goal: Organize). -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    -->
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            scroll-behavior: smooth;
+        }
+
+        /* Chart Container Strict Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 250px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Architecture Nodes */
+        .arch-node {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .arch-node:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-color: #0ea5e9;
+        }
+        .arch-active {
+            border-color: #0ea5e9 !important;
+            background-color: #f0f9ff !important;
+        }
+
+        .gradient-text {
+            background: linear-gradient(to left, #0ea5e9, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0f172a',
+                        secondary: '#0ea5e9',
+                        accent: '#10b981'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm fixed w-full z-50 top-0 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl mr-2">⚡</span>
+                    <span class="font-bold text-xl text-primary">إنرجي<span class="text-secondary">تيك</span></span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8 space-x-reverse">
+                    <a href="#overview" class="text-slate-600 hover:text-secondary font-semibold transition">الفكرة والسوق</a>
+                    <a href="#architecture" class="text-slate-600 hover:text-secondary font-semibold transition">البنية التحتية</a>
+                    <a href="#data" class="text-slate-600 hover:text-secondary font-semibold transition">البيانات والـ ETL</a>
+                    <a href="#roadmap" class="text-slate-600 hover:text-secondary font-semibold transition">خارطة الطريق</a>
+                    <a href="#business" class="bg-secondary text-white px-4 py-2 rounded-lg hover:bg-sky-600 transition shadow-md">القيمة التجارية</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-20 bg-gradient-to-br from-slate-900 via-primary to-slate-800 text-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="inline-block px-4 py-1 rounded-full bg-slate-800 border border-slate-700 text-accent font-semibold mb-6 text-sm">
+                مقترح مشروع لشركة ناشئة - نمو سريع وربحية
+            </div>
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-6 leading-tight">
+                نظام مراقبة الكهرباء الذكي <br>
+                <span class="gradient-text">بمساعد الذكاء الاصطناعي (RAG)</span>
+            </h1>
+            <p class="text-xl text-slate-300 max-w-3xl mx-auto mb-10 leading-relaxed">
+                تحويل بيانات العدادات الذكية وأجهزة إنترنت الأشياء من مجرد أرقام تقارير إلى رؤى تحليلية ذكية. نظام يكتشف الشذوذ في الاستهلاك ويشرح الأسباب بلغة طبيعية لدعم اتخاذ القرار.
+            </p>
+        </div>
+    </header>
+
+    <!-- Section 1: Idea, Target Market, Monetization -->
+    <section id="overview" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="mb-12 text-center">
+                <h2 class="text-3xl font-bold text-primary mb-4">1. توضيح الفكرة ونموذج العمل</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">المشكلة، الحل، وكيفية تحقيق الأرباح في بيئة الشركات الناشئة.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Problem -->
+                <div class="bg-slate-50 rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="text-4xl mb-4">⚠️</div>
+                    <h3 class="text-xl font-bold mb-3 text-primary">المشكلة (Problem)</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        تولد العدادات الذكية كميات هائلة من بيانات السلاسل الزمنية (Time-series). الأنظمة التقليدية تكتفي بالعرض المرئي (Dashboards)، مما يعجز عن تقديم تفسير ذكي للبيانات. المستخدمون لا يفهمون أسباب التغيرات المفاجئة أو الشذوذ (Anomalies) في الاستهلاك.
+                    </p>
+                </div>
+                <!-- Target Market -->
+                <div class="bg-slate-50 rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="text-4xl mb-4">🎯</div>
+                    <h3 class="text-xl font-bold mb-3 text-primary">السوق المستهدف (Target Market)</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        نموذج <strong>B2B</strong> يستهدف:<br>
+                        - المصانع والمنشآت الصناعية الكبرى.<br>
+                        - المجمعات التجارية وإدارة المرافق (Facility Management).<br>
+                        - شركات توزيع الطاقة ومطوري المدن الذكية.
+                    </p>
+                </div>
+                <!-- Monetization -->
+                <div class="bg-slate-50 rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition border-t-4 border-t-accent">
+                    <div class="text-4xl mb-4">💰</div>
+                    <h3 class="text-xl font-bold mb-3 text-primary">تحقيق الأرباح (Monetization)</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        نموذج <strong>SaaS (البرمجيات كخدمة)</strong> متعدد الباقات:<br>
+                        - <strong>باقة أساسية:</strong> اشتراك شهري لكل عداد لمراقبة البيانات.<br>
+                        - <strong>باقة متقدمة:</strong> تحليل التنبؤات والـ RAG Chatbot (تسعير يعتمد على حجم البيانات).<br>
+                        - <strong>تراخيص On-Prem:</strong> للمنشآت الحساسة أمنياً.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Architecture -->
+    <section id="architecture" class="py-20 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="mb-12 text-center">
+                <h2 class="text-3xl font-bold text-primary mb-4">2. البنية التحتية لهندسة البيانات (Architecture)</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">اضغط على أي مكون في المخطط لعرض التفاصيل التقنية.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                <!-- Interactive Diagram (HTML/CSS) -->
+                <div class="lg:col-span-2 relative">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-4 w-full h-full p-4">
+                        
+                        <!-- Data Source -->
+                        <div onclick="showArchDetails('source')" id="node-source" class="arch-node bg-white border-2 border-slate-300 rounded-xl p-4 w-full md:w-1/4 text-center relative z-10 arch-active">
+                            <div class="text-3xl mb-2 text-slate-500">📡</div>
+                            <h4 class="font-bold text-sm">المصادر</h4>
+                            <span class="text-xs text-slate-500">IoT / Smart Meters</span>
+                        </div>
+
+                        <div class="hidden md:block text-slate-400 text-2xl">➔</div>
+                        <div class="md:hidden text-slate-400 text-2xl">⬇</div>
+
+                        <!-- Data Pipeline -->
+                        <div onclick="showArchDetails('pipeline')" id="node-pipeline" class="arch-node bg-white border-2 border-slate-300 rounded-xl p-4 w-full md:w-1/4 text-center relative z-10">
+                            <div class="text-3xl mb-2 text-blue-500">⚙️</div>
+                            <h4 class="font-bold text-sm">خطوط البيانات</h4>
+                            <span class="text-xs text-slate-500">Kafka & Spark</span>
+                        </div>
+
+                        <div class="hidden md:block text-slate-400 text-2xl">➔</div>
+                        <div class="md:hidden text-slate-400 text-2xl">⬇</div>
+
+                        <!-- Storage & ML -->
+                        <div class="w-full md:w-1/4 flex flex-col gap-4">
+                            <div onclick="showArchDetails('storage')" id="node-storage" class="arch-node bg-white border-2 border-slate-300 rounded-xl p-4 text-center">
+                                <div class="text-3xl mb-2 text-indigo-500">🗄️</div>
+                                <h4 class="font-bold text-sm">التخزين</h4>
+                                <span class="text-xs text-slate-500">PostgreSQL</span>
+                            </div>
+                            <div onclick="showArchDetails('vector')" id="node-vector" class="arch-node bg-white border-2 border-slate-300 rounded-xl p-4 text-center">
+                                <div class="text-3xl mb-2 text-purple-500">🧠</div>
+                                <h4 class="font-bold text-sm">قاعدة متجهات</h4>
+                                <span class="text-xs text-slate-500">ChromaDB / FAISS</span>
+                            </div>
+                        </div>
+
+                        <div class="hidden md:block text-slate-400 text-2xl">➔</div>
+                        <div class="md:hidden text-slate-400 text-2xl">⬇</div>
+
+                        <!-- Interface / AI -->
+                        <div onclick="showArchDetails('ai')" id="node-ai" class="arch-node bg-white border-2 border-slate-300 rounded-xl p-4 w-full md:w-1/4 text-center relative z-10">
+                            <div class="text-3xl mb-2 text-accent">🤖</div>
+                            <h4 class="font-bold text-sm">المساعد (RAG)</h4>
+                            <span class="text-xs text-slate-500">OpenAI / FastAPI</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Detail Panel -->
+                <div class="bg-white rounded-2xl p-8 border border-slate-200 shadow-lg relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-2 h-full bg-secondary" id="detail-accent"></div>
+                    <h3 id="detail-title" class="text-2xl font-bold mb-4 text-primary flex items-center gap-2">
+                        <span>📡</span> مصادر البيانات
+                    </h3>
+                    <div id="detail-content" class="text-slate-600 text-sm leading-relaxed space-y-4">
+                        <p>توليد البيانات من أجهزة إنترنت الأشياء (IoT) والعدادات الذكية.</p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>تدفق البيانات بالزمن الفعلي (Real-time).</li>
+                            <li>تنسيق البيانات: JSON للتردد العالي.</li>
+                        </ul>
+                        <div class="mt-4 p-3 bg-slate-50 rounded border border-slate-100">
+                            <strong>التحديات:</strong> جودة البيانات المفقودة، اختلاف صيغ العدادات.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Data, Schema & ETL -->
+    <section id="data" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="mb-12">
+                <h2 class="text-3xl font-bold text-primary mb-4 text-center">3. البيانات والـ ETL (Data Engineering)</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto text-center">تصميم هيكل البيانات (Schema) وأكواد خطوط المعالجة الأولية.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Schema Definition -->
+                <div class="bg-slate-900 rounded-xl p-6 text-slate-300 shadow-inner font-mono text-sm overflow-x-auto">
+                    <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-2">
+                        <span class="text-accent font-bold">SQL Schema (PostgreSQL)</span>
+                        <span class="text-xs bg-slate-800 px-2 py-1 rounded">Schema Design</span>
+                    </div>
+<pre class="leading-loose">
+<span class="text-pink-400">CREATE TABLE</span> <span class="text-blue-300">meter_readings</span> (
+    <span class="text-blue-200">reading_id</span> UUID <span class="text-pink-400">PRIMARY KEY</span>,
+    <span class="text-blue-200">meter_id</span> VARCHAR(50) <span class="text-pink-400">NOT NULL</span>,
+    <span class="text-blue-200">timestamp</span> TIMESTAMPTZ <span class="text-pink-400">NOT NULL</span>,
+    <span class="text-blue-200">kwh_consumed</span> NUMERIC(10,4),
+    <span class="text-blue-200">voltage</span> NUMERIC(5,2),
+    <span class="text-blue-200">anomaly_flag</span> BOOLEAN <span class="text-pink-400">DEFAULT</span> FALSE
+);
+
+<span class="text-pink-400">CREATE INDEX</span> idx_meter_time <span class="text-pink-400">ON</span> <span class="text-blue-300">meter_readings</span>(meter_id, timestamp);
+</pre>
+                </div>
+
+                <!-- ETL Pseudocode -->
+                <div class="bg-slate-900 rounded-xl p-6 text-slate-300 shadow-inner font-mono text-sm overflow-x-auto">
+                    <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-2">
+                        <span class="text-secondary font-bold">PySpark ETL Pipeline Snippet</span>
+                        <span class="text-xs bg-slate-800 px-2 py-1 rounded">Data Processing</span>
+                    </div>
+<pre class="leading-loose">
+<span class="text-slate-500"># 1. Ingest streaming data from Kafka</span>
+df = spark.readStream.format(<span class="text-green-400">"kafka"</span>) \
+    .option(<span class="text-green-400">"subscribe"</span>, <span class="text-green-400">"electricity_topic"</span>) \
+    .load()
+
+<span class="text-slate-500"># 2. Transform & Cleanse (Data Quality)</span>
+parsed_df = df.selectExpr(<span class="text-green-400">"CAST(value AS STRING)"</span>) \
+    .select(from_json(col(<span class="text-green-400">"value"</span>), schema).alias(<span class="text-green-400">"data"</span>)) \
+    .select(<span class="text-green-400">"data.*"</span>) \
+    .filter(col(<span class="text-green-400">"kwh_consumed"</span>) > <span class="text-purple-400">0</span>)
+
+<span class="text-slate-500"># 3. Load to PostgreSQL & trigger ML batch</span>
+parsed_df.writeStream \
+    .foreachBatch(save_to_postgres_and_predict) \
+    .start()
+</pre>
+                </div>
+            </div>
+            
+            <div class="mt-8 bg-blue-50 border border-blue-100 rounded-lg p-6">
+                <h4 class="font-bold text-blue-900 mb-2 flex items-center gap-2"><span>🛡️</span> الامتثال وأمن البيانات (Data Governance & Security)</h4>
+                <p class="text-sm text-blue-800">
+                    - <strong>التشفير:</strong> تشفير البيانات في حالة السكون (AES-256) وأثناء النقل (TLS 1.2+).<br>
+                    - <strong>الخصوصية:</strong> إخفاء الهوية (Anonymization) لبيانات العملاء قبل تمريرها لنماذج الذكاء الاصطناعي (OpenAI) للامتثال لـ GDPR وقوانين حماية البيانات المحلية.<br>
+                    - <strong>جودة البيانات:</strong> تطبيق قواعد التحقق (Validation rules) في طبقة Spark لتصفية القراءات السلبية أو المفقودة.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Roadmap & MVP -->
+    <section id="roadmap" class="py-20 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="mb-12 text-center">
+                <h2 class="text-3xl font-bold text-primary mb-4">4. خارطة الطريق والمواصفات (MVP Roadmap)</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">من إطلاق المنتج الأولي وصولاً إلى التحسينات المتقدمة.</p>
+            </div>
+
+            <!-- CSS Timeline -->
+            <div class="relative border-r-2 border-slate-200 border-solid ml-4 md:ml-1/2 md:mr-1/2 pr-6 md:pr-0 space-y-12">
+                
+                <!-- Phase 1: MVP -->
+                <div class="relative md:flex md:items-center md:justify-between w-full">
+                    <div class="absolute right-[-33px] md:right-1/2 md:translate-x-1/2 w-6 h-6 bg-secondary rounded-full border-4 border-slate-50"></div>
+                    <div class="md:w-5/12 bg-white p-6 rounded-xl shadow-sm border border-slate-200 md:ml-auto">
+                        <span class="text-xs font-bold text-secondary bg-blue-50 px-2 py-1 rounded mb-2 inline-block">الأشهر 1-3</span>
+                        <h3 class="text-lg font-bold text-primary mb-2">المرحلة 1: إطلاق الـ MVP</h3>
+                        <p class="text-sm text-slate-600 mb-2"><strong>مواصفات الـ MVP:</strong></p>
+                        <ul class="text-sm text-slate-600 list-disc list-inside">
+                            <li>بناء خطوط البيانات الأساسية (Kafka -> DB).</li>
+                            <li>لوحة تحكم (Dashboard) بسيطة باستخدام Streamlit / PowerBI المدمج لعرض الاستهلاك.</li>
+                            <li>نموذج ML بسيط لاكتشاف الشذوذ (Z-Score أو Isolation Forest).</li>
+                        </ul>
+                        <p class="text-xs text-accent mt-2 font-semibold">مؤشر النجاح: ربط 10 منشآت بنجاح وعرض استهلاكها.</p>
+                    </div>
+                    <div class="md:w-5/12 hidden md:block"></div>
+                </div>
+
+                <!-- Phase 2: RAG Integration -->
+                <div class="relative md:flex md:items-center md:justify-between w-full">
+                    <div class="absolute right-[-33px] md:right-1/2 md:translate-x-1/2 w-6 h-6 bg-accent rounded-full border-4 border-slate-50"></div>
+                    <div class="md:w-5/12 hidden md:block"></div>
+                    <div class="md:w-5/12 bg-white p-6 rounded-xl shadow-sm border border-slate-200 mr-auto">
+                        <span class="text-xs font-bold text-accent bg-green-50 px-2 py-1 rounded mb-2 inline-block">الأشهر 4-6</span>
+                        <h3 class="text-lg font-bold text-primary mb-2">المرحلة 2: نظام RAG والمساعد الذكي</h3>
+                        <p class="text-sm text-slate-600 mb-2"><strong>إضافة الميزات المتقدمة:</strong></p>
+                        <ul class="text-sm text-slate-600 list-disc list-inside">
+                            <li>تضمين البيانات (Embeddings) باستخدام FAISS/ChromaDB.</li>
+                            <li>دمج OpenAI GPT عبر FastAPI لشرح الشذوذ آلياً.</li>
+                            <li>نظام تنبيهات ذكي للمستخدمين مع الشرح النصي.</li>
+                        </ul>
+                        <p class="text-xs text-secondary mt-2 font-semibold">مؤشر النجاح: دقة إجابات المساعد > 85%.</p>
+                    </div>
+                </div>
+
+                <!-- Phase 3: Scaling & Enhancements -->
+                <div class="relative md:flex md:items-center md:justify-between w-full">
+                    <div class="absolute right-[-33px] md:right-1/2 md:translate-x-1/2 w-6 h-6 bg-purple-500 rounded-full border-4 border-slate-50"></div>
+                    <div class="md:w-5/12 bg-white p-6 rounded-xl shadow-sm border border-slate-200 md:ml-auto">
+                        <span class="text-xs font-bold text-purple-500 bg-purple-50 px-2 py-1 rounded mb-2 inline-block">الأشهر 7-12</span>
+                        <h3 class="text-lg font-bold text-primary mb-2">المرحلة 3: التوسع (Scaling) والتحسينات</h3>
+                        <p class="text-sm text-slate-600 mb-2"><strong>تحسينات ما بعد الـ MVP (Optional Enhancements):</strong></p>
+                        <ul class="text-sm text-slate-600 list-disc list-inside">
+                            <li><strong>تنبؤات متقدمة:</strong> دمج نماذج التنبؤ بالطلب (Forecasting) مثل Prophet.</li>
+                            <li><strong>التكامل مع ERP:</strong> ربط النظام مع SAP/Oracle لعمليات الفوترة الآلية.</li>
+                            <li>ترحيل النظام إلى Kubernetes لدعم آلاف العدادات المتزامنة.</li>
+                        </ul>
+                    </div>
+                    <div class="md:w-5/12 hidden md:block"></div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: Business Value & Dashboards -->
+    <section id="business" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="mb-12 text-center">
+                <h2 class="text-3xl font-bold text-primary mb-4">5. لوحة القيادة والتأثير التجاري (Business Value)</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">تخفيض الهدر وتوليد رؤى أعمال دقيقة באמצעות نظام الشرح الآلي. (بيانات توضيحية)</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Chart 1: Anomaly & RAG Explanation -->
+                <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm flex flex-col h-full">
+                    <h3 class="text-lg font-bold mb-2">مراقبة الاستهلاك واكتشاف الشذوذ</h3>
+                    <p class="text-xs text-slate-500 mb-4">كيف يتفوق النظام على الأدوات التقليدية عبر شرح الأسباب (RAG)</p>
+                    
+                    <div class="chart-container flex-grow">
+                        <canvas id="consumptionChart"></canvas>
+                    </div>
+
+                    <!-- Dynamic RAG Output simulation -->
+                    <div class="mt-4 bg-slate-900 rounded-lg p-4 text-white relative">
+                        <div class="absolute -top-3 right-4 bg-accent text-white text-xs font-bold px-2 py-1 rounded">RAG Assistant</div>
+                        <p id="ragText" class="text-sm leading-relaxed mt-2 text-slate-300">
+                            قم بالنقر على النقطة الحمراء في الرسم البياني لرؤية تحليل الذكاء الاصطناعي...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Cost Reduction / KPI -->
+                <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm flex flex-col h-full">
+                    <h3 class="text-lg font-bold mb-2">تأثير النظام على التكلفة (KPIs)</h3>
+                    <p class="text-xs text-slate-500 mb-4">تقليل الهدر المالي وتحسين كفاءة استخدام الطاقة بعد تفعيل النظام</p>
+                    
+                    <div class="chart-container flex-grow">
+                        <canvas id="costChart"></canvas>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-2 gap-4">
+                        <div class="bg-green-50 p-4 rounded-lg border border-green-100 text-center">
+                            <div class="text-2xl font-bold text-green-600 mb-1">18% ⬇</div>
+                            <div class="text-xs text-slate-600">انخفاض في فواتير الطاقة</div>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-100 text-center">
+                            <div class="text-2xl font-bold text-blue-600 mb-1">+90%</div>
+                            <div class="text-xs text-slate-600">دقة التنبؤ بالاستهلاك</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center text-sm border-t border-slate-800">
+        <p>تم إعداد هذا العرض التفاعلي بناءً على مقترح مشروع (Smart Electricity Monitoring & AI Assistant). كافة الحقوق محفوظة 2026.</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Architecture Interactions ---
+        const archDetails = {
+            'source': {
+                title: '📡 مصادر البيانات (IoT)',
+                content: '<p>توليد البيانات من أجهزة إنترنت الأشياء (IoT) والعدادات الذكية.</p><ul class="list-disc list-inside space-y-1"><li>تدفق البيانات بالزمن الفعلي (Real-time).</li><li>تنسيق البيانات: JSON للتردد العالي.</li></ul><div class="mt-4 p-3 bg-slate-50 rounded border border-slate-100 text-slate-800"><strong>التحديات التقنية:</strong> التعامل مع فقدان الشبكة (Network drops)، والبيانات غير المهيكلة من مستشعرات مختلفة.</div>',
+                color: 'bg-slate-500'
+            },
+            'pipeline': {
+                title: '⚙️ هندسة خطوط البيانات (ETL)',
+                content: '<p>معالجة كميات ضخمة من البيانات القادمة بسرعة.</p><ul class="list-disc list-inside space-y-1"><li><strong>Apache Kafka:</strong> كوسيط رسائل لاستقبال البيانات وتخزينها مؤقتاً بصورة قابلة للتوسع (Scalability).</li><li><strong>Apache Spark:</strong> للمعالجة الموزعة (Distributed Processing)، تنظيف البيانات، وتطبيق قواعد الجودة الأولية.</li></ul>',
+                color: 'bg-blue-500'
+            },
+            'storage': {
+                title: '🗄️ قواعد البيانات (PostgreSQL)',
+                content: '<p>التخزين المهيكل للبيانات الزمنية.</p><ul class="list-disc list-inside space-y-1"><li>تخزين القراءات الزمنية باستخدام امتدادات (TimescaleDB) إن لزم الأمر للحصول على أداء استعلام عالٍ.</li><li>تخزين بيانات العملاء والإعدادات.</li></ul>',
+                color: 'bg-indigo-500'
+            },
+            'vector': {
+                title: '🧠 قاعدة المتجهات (Vector DB)',
+                content: '<p>أساس عمل نظام RAG (الاسترجاع).</p><ul class="list-disc list-inside space-y-1"><li>استخدام <strong>ChromaDB</strong> أو <strong>FAISS</strong> لتخزين المستندات (تقارير سابقة، أدلة الصيانة، أنماط الاستهلاك التاريخية) على شكل متجهات (Embeddings) تم إنشاؤها عبر <strong>HuggingFace / OpenAI</strong>.</li></ul>',
+                color: 'bg-purple-500'
+            },
+            'ai': {
+                title: '🤖 المساعد الذكي و RAG',
+                content: '<p>توليد الإجابات بلغة طبيعية.</p><ul class="list-disc list-inside space-y-1"><li>واجهة برمجة <strong>FastAPI</strong> تستقبل سؤال المستخدم أو تنبيه الشذوذ.</li><li>تقوم ببحث السياق في قاعدة المتجهات (Retrieve).</li><li>تمرير السياق إلى <strong>OpenAI GPT</strong> لتوليد تفسير سهل الفهم، مثلاً: "الاستهلاك المرتفع ناتج عن تشغيل المبرد الرئيسي في غير وقت الذروة".</li></ul>',
+                color: 'bg-emerald-500'
+            }
+        };
+
+        function showArchDetails(nodeId) {
+            // Reset active states
+            document.querySelectorAll('.arch-node').forEach(node => {
+                node.classList.remove('arch-active');
+            });
+            // Set active state
+            document.getElementById('node-' + nodeId).classList.add('arch-active');
+            
+            // Update content
+            const detail = archDetails[nodeId];
+            document.getElementById('detail-title').innerHTML = detail.title;
+            document.getElementById('detail-content').innerHTML = detail.content;
+            
+            // Update accent color
+            const accent = document.getElementById('detail-accent');
+            accent.className = `absolute top-0 right-0 w-2 h-full ${detail.color}`;
+        }
+
+        // --- Chart.js Implementations ---
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            // Set global font family for charts
+            Chart.defaults.font.family = "'Cairo', sans-serif";
+            
+            // 1. Consumption Chart (Line with Anomaly)
+            const ctxConsumption = document.getElementById('consumptionChart').getContext('2d');
+            const consumptionData = [120, 125, 118, 130, 290, 135, 128]; // 290 is anomaly
+            const labels = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00'];
+            
+            const consumptionChart = new Chart(ctxConsumption, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'استهلاك الكيلوواط (kWh)',
+                        data: consumptionData,
+                        borderColor: '#0ea5e9',
+                        backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: consumptionData.map(val => val > 200 ? '#ef4444' : '#0ea5e9'),
+                        pointRadius: consumptionData.map(val => val > 200 ? 8 : 4),
+                        pointHoverRadius: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + ' kWh';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    },
+                    onClick: (e, elements) => {
+                        if (elements.length > 0) {
+                            const index = elements[0].index;
+                            const val = consumptionData[index];
+                            const ragTextBox = document.getElementById('ragText');
+                            
+                            // Simulate RAG text generation typing effect
+                            ragTextBox.innerHTML = '<span class="animate-pulse">جاري الاستعلام من المساعد الذكي...</span>';
+                            
+                            setTimeout(() => {
+                                if(val > 200) {
+                                    ragTextBox.innerHTML = `<strong>تنبيه ذكي:</strong> تم رصد استهلاك غير طبيعي بمقدار <span class="text-red-400">${val} kWh</span> الساعة ${labels[index]}.<br><br><strong>تحليل RAG:</strong> بالرجوع إلى سجلات الصيانة (ChromaDB)، تم تشغيل وحدات التبريد الاحتياطية (HVAC) لإجراء اختبار دوري مجدول، وهو ما يبرر هذا الارتفاع المفاجئ. لا حاجة لتدخل طارئ.`;
+                                } else {
+                                    ragTextBox.innerHTML = `الاستهلاك الحالي <span class="text-blue-400">${val} kWh</span> الساعة ${labels[index]}. الاستهلاك ضمن النطاق الطبيعي المتوقع استناداً إلى النماذج التاريخية.`;
+                                }
+                            }, 800);
+                        }
+                    }
+                }
+            });
+
+            // 2. Cost Reduction Chart (Bar)
+            const ctxCost = document.getElementById('costChart').getContext('2d');
+            new Chart(ctxCost, {
+                type: 'bar',
+                data: {
+                    labels: ['الربع الأول', 'الربع الثاني', 'الربع الثالث (تفعيل النظام)', 'الربع الرابع'],
+                    datasets: [
+                        {
+                            label: 'تكلفة الطاقة (بالآلاف)',
+                            data: [150, 155, 120, 105],
+                            backgroundColor: '#10b981',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'تكلفة الهدر التقديرية',
+                            data: [35, 40, 10, 5],
+                            backgroundColor: '#94a3b8',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { usePointStyle: true } }
+                    },
+                    scales: {
+                        y: { stacked: true, grid: { color: '#f1f5f9' } },
+                        x: { stacked: true, grid: { display: false } }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

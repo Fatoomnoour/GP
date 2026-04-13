@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaLogic AI | مستشار الصيدلية الذكي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f1f5f9; }
+       .stat-card { transition: transform 0.3s ease; }
+       .stat-card:hover { transform: scale(1.02); }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Navigation -->
+    <nav class="bg-blue-900 text-white p-4 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold flex items-center gap-2">
+                <span class="text-green-400">💊</span> PharmaLogic AI
+            </h1>
+            <div class="hidden md:flex gap-6">
+                <a href="#vision" class="hover:text-green-400">الرؤية</a>
+                <a href="#tech" class="hover:text-green-400">التكنولوجيا</a>
+                <a href="#demo" class="hover:text-green-400">العرض الحي</a>
+                <a href="#growth" class="hover:text-green-400">النمو</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="bg-blue-900 text-white py-20 px-4 text-center">
+        <h2 class="text-4xl md:text-5xl font-extrabold mb-4">نظام ذكاء الأعمال الأول للصيدليات في مصر</h2>
+        <p class="text-xl text-blue-200 max-w-2xl mx-auto">نستخدم تقنيات RAG وهندسة البيانات الضخمة لتقليل هدر الأدوية وزيادة الأرباح التشغيلية.</p>
+        <button class="mt-8 bg-green-500 hover:bg-green-600 text-white px-8 py-3 rounded-full font-bold shadow-xl">تحميل ملف العرض التقني (PDF)</button>
+    </header>
+
+    <!-- Dashboard Demo Section -->
+    <section id="demo" class="container mx-auto py-12 px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+            <div class="bg-white p-6 rounded-xl shadow-sm border-r-4 border-blue-500 stat-card">
+                <p class="text-gray-500 text-sm">إجمالي المبيعات (اليوم)</p>
+                <h3 class="text-2xl font-bold">145,000 ج.م</h3>
+                <span class="text-green-500 text-xs">▲ 12% عن أمس</span>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border-r-4 border-red-500 stat-card">
+                <p class="text-gray-500 text-sm">أدوية تقترب من الانتهاء</p>
+                <h3 class="text-2xl font-bold text-red-600">32 صنف</h3>
+                <span class="text-red-400 text-xs">تنبيه: خسارة محتملة 12,400 ج.م</span>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border-r-4 border-green-500 stat-card">
+                <p class="text-gray-500 text-sm">دقة التنبؤ بالطلب</p>
+                <h3 class="text-2xl font-bold">94.8%</h3>
+                <span class="text-blue-400 text-xs">بواسطة AI Engine</span>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border-r-4 border-purple-500 stat-card">
+                <p class="text-gray-500 text-sm">استفسارات المساعد الذكي</p>
+                <h3 class="text-2xl font-bold">1,240</h3>
+                <span class="text-purple-400 text-xs">نظام RAG نشط</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Chart Container -->
+            <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-100">
+                <h4 class="font-bold mb-4 flex items-center gap-2">📊 توقعات المخزون vs الطلب الفعلي</h4>
+                <div class="h-64">
+                    <canvas id="inventoryChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- AI Terminal Container -->
+            <div class="bg-slate-900 rounded-2xl p-6 shadow-2xl text-white">
+                <div class="flex items-center gap-2 mb-4">
+                    <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                    <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                    <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                    <span class="mr-4 text-xs font-mono text-gray-400">Pharma-RAG Intelligence v1.0</span>
+                </div>
+                <div class="space-y-4 font-mono text-sm h-64 overflow-y-auto" id="terminal">
+                    <p class="text-green-400">> جاري استرجاع بيانات مبيعات فرع "مدينة نصر"...</p>
+                    <p class="text-blue-300">> تم تحليل 1,400 عملية بيع الأسبوع الماضي.</p>
+                    <div class="p-3 bg-slate-800 rounded-lg border border-slate-700">
+                        <p class="text-yellow-400">سؤال المدير:</p>
+                        <p>"لماذا انخفضت أرباح فرع المعادي الشهر الماضي؟"</p>
+                        <hr class="my-2 border-slate-700">
+                        <p class="text-cyan-400">رد المساعد (RAG):</p>
+                        <p>"بناءً على تحليل البيانات، انخفضت الأرباح بنسبة 8% بسبب زيادة مخزون أدوية الحساسية الموسمية قبل موعدها بـ 20 يوماً، مما أدى لتعطل رأس المال. كما تم رصد فقد في الأدوية (Shrinkage) بقيمة 3,200 ج.م في الفترة ما بين 5-10 مارس."</p>
+                    </div>
+                </div>
+                <div class="mt-4 flex gap-2">
+                    <input type="text" placeholder="اسأل المساعد الذكي عن أداء الفروع..." class="flex-grow bg-slate-800 border border-slate-700 rounded p-2 text-xs focus:outline-none">
+                    <button class="bg-blue-600 px-4 py-2 rounded text-xs font-bold">إرسال</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technical Architecture -->
+    <section id="tech" class="bg-white py-16">
+        <div class="container mx-auto px-4">
+            <h3 class="text-3xl font-bold text-center mb-12">البنية الهندسية القوية (The Engine)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="p-8 bg-blue-50 rounded-2xl">
+                    <h4 class="font-bold text-blue-900 mb-4">Pipeline المعالجة اللحظية</h4>
+                    <ul class="text-sm text-blue-800 space-y-2">
+                        <li>• Apache Kafka للاستيعاب.</li>
+                        <li>• Spark Structured Streaming للمعالجة.</li>
+                        <li>• PostgreSQL (Star Schema) للتخزين.</li>
+                    </ul>
+                </div>
+                <div class="p-8 bg-green-50 rounded-2xl">
+                    <h4 class="font-bold text-green-900 mb-4">محرك الذكاء الاصطناعي</h4>
+                    <ul class="text-sm text-green-800 space-y-2">
+                        <li>• ChromaDB Vector Database.</li>
+                        <li>• OpenAI Embeddings (Ada-002).</li>
+                        <li>• Fast API لدعم تطبيقات الويب والجوال.</li>
+                    </ul>
+                </div>
+                <div class="p-8 bg-purple-50 rounded-2xl">
+                    <h4 class="font-bold text-purple-900 mb-4">الأمن والخصوصية</h4>
+                    <ul class="text-sm text-purple-800 space-y-2">
+                        <li>• تشفير AES-256 للبيانات الحساسة.</li>
+                        <li>• متوافق مع قانون حماية البيانات المصري 151.</li>
+                        <li>• نظام Multi-tenancy لعزل بيانات كل عميل.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-blue-900 text-white py-8 text-center text-sm">
+        <p>PharmaLogic AI © 2026 | الحل الأمثل لإدارة الصيدليات المعتمدة على البيانات</p>
+    </footer>
+
+    <script>
+        const ctx = document.getElementById('inventoryChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+                datasets: [{
+                    label: 'الطلب الفعلي',
+                    data: [65, 59, 80, 81, 56, 55, 40],
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    tension: 0.3,
+                    fill: true
+                }, {
+                    label: 'المخزون المتوقع (AI)',
+                    data: [70, 62, 75, 85, 60, 58, 45],
+                    borderColor: '#10b981',
+                    borderDash: [5, 5],
+                    tension: 0.3,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
